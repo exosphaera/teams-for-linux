@@ -42,11 +42,16 @@ provides what the extension had and this shell does not:
 The activity ledger therefore lives in memory. The rail seeds it from Teams'
 own per-row dates within seconds of startup, so persistence buys nothing yet.
 
-## Running
+## Installing, running, updating
 
 ```sh
-npm ci && npm start
+git clone -b te https://github.com/exosphaera/teams-for-linux.git
+cd teams-for-linux
+npm start          # its prestart hook runs `npm ci`, so this also installs
 ```
+
+To update: `git pull && npm start`. `te` is never rewritten, so the pull is
+always a fast-forward, and `npm start` reinstalls whatever the update changed.
 
 Then, on the Teams tab: `Ctrl+K` or `Ctrl+Shift+K` opens the overlay, type to
 filter, `Enter` opens the conversation, `Escape` closes. Upstream's own key
@@ -61,10 +66,14 @@ is open.
 additive: this folder, one line in `preload.js`, one override block in
 `eslint.config.mjs`.
 
+Upstream is **merged** into `te`, never rebased under it: the branch is
+only ever pushed forward, so a machine running it updates with a plain
+`git pull`.
+
 ```sh
 git remote add upstream https://github.com/IsmaelMartinez/teams-for-linux.git
 git checkout te
-git fetch upstream && git rebase upstream/main
+git fetch upstream && git merge upstream/main
 npm run lint && npm run test:unit
 ```
 
