@@ -4,6 +4,35 @@ const logger = require('electron-log');
 // which can carry the request URL or text from the response.
 const errorCode = (error) => ({ code: error?.code ?? error?.name ?? 'unknown' });
 
+// Decode a JWT payload (base64url) WITHOUT verifying the signature — used only
+// to read claims for diagnostics, never trusted. Returns {} on a malformed token.
+function decodeTokenClaims(token) {
+  try {
+    const payload = String(token).split('.')[1];
+    if (!payload) return {};
+    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch {
+    return {};
+  }
+}
+
+// Log the acquired Graph token's scopes so you can confirm whether the Teams
+// session grants Calendars.ReadWrite on this tenant. Delegated scopes live in
+// `scp`; app-role tokens use `roles`. Set TFL_GRAPH_DUMP_TOKEN=1 to also print
+// the raw bearer (a live credential — paste into jwt.ms, then clear your logs).
+function logTokenScopes(token) {
+  const claims = decodeTokenClaims(token);
+  logger.info('[GRAPH_API] token scopes', {
+    scp: claims.scp ?? claims.roles ?? null,
+    aud: claims.aud,
+    appid: claims.appid,
+    exp: claims.exp ? new Date(claims.exp * 1000).toISOString() : undefined,
+  });
+  if (process.env.TFL_GRAPH_DUMP_TOKEN === '1') {
+    logger.info('[GRAPH_API] raw access token (jwt.ms):', token);
+  }
+}
+
 // The path of a request URL without its query string, which holds the
 // calendar dates and paging tokens.
 function endpointPath(url) {
@@ -78,6 +107,7 @@ class GraphApiClient {
         this.currentToken = result.token;
         this.tokenExpiry = result.expiry;
 
+        logTokenScopes(result.token);
         logger.debug('[GRAPH_API] Token acquired successfully', {
           fromCache: result.fromCache,
           expiry: result.expiry
@@ -514,3 +544,4 @@ class GraphApiClient {
 }
 
 module.exports = GraphApiClient;
+module.exports.decodeTokenClaims = decodeTokenClaims;
