@@ -504,6 +504,7 @@ document.addEventListener('DOMContentLoaded', async (event) => {
     const modules = [
       { name: "zoom", path: "./tools/zoom", mainOnly: false, ipc: false },
       { name: "shortcuts", path: "./tools/shortcuts", mainOnly: false, ipc: false },
+      { name: "teQuickSwitcher", path: "./tools/te/index", mainOnly: false, ipc: false },
       { name: "settings", path: "./tools/settings", mainOnly: false, ipc: true },
       { name: "theme", path: "./tools/theme", mainOnly: false, ipc: true },
       { name: "emulatePlatform", path: "./tools/emulatePlatform", mainOnly: false, ipc: false },
