@@ -824,6 +824,7 @@ async function handleAppReady() {
 
     initializeGraphApiClient();
     registerGraphApiHandlers(ipcMain, graphApiClient);
+    require("./te/localApi").start(graphApiClient, app);
     if (teamsControlService && config.multiAccount?.enabled) {
       profilesManager.on("switch", () => setImmediate(() => teamsControlService.refreshState()));
     }

@@ -83,7 +83,9 @@ is open.
 
 `main` mirrors upstream and is never committed to. The delta on `te` is
 additive: this folder, one line in `preload.js`, one override block in
-`eslint.config.mjs`.
+`eslint.config.mjs`; and for the local calendar API and its MCP server
+(`app/te/README.md`), `app/te/`, `scripts/te-mcp.js` and one line in
+`app/index.js`.
 
 Upstream is **merged** into `te`, never rebased under it: the branch is
 only ever pushed forward, so a machine running it updates with a plain
