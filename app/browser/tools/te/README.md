@@ -42,7 +42,24 @@ provides what the extension had and this shell does not:
 The activity ledger therefore lives in memory. The rail seeds it from Teams'
 own per-row dates within seconds of startup, so persistence buys nothing yet.
 
-## Installing, running, updating
+## Installing and updating
+
+As a package — launcher, icon, pinning, like any `.deb`. The workflow
+`.github/workflows/te-deb.yml` rebuilds it on every push to `te` and
+republishes it as the rolling release `te-latest`. Install and update are the
+same command (needs the GitHub CLI):
+
+```sh
+gh release download te-latest -R exosphaera/teams-for-linux -p '*.deb' -D /tmp --clobber \
+  && sudo apt install /tmp/teams-for-linux_*_amd64.deb
+```
+
+The package keeps upstream's name, `teams-for-linux`: it replaces an upstream
+install and keeps its profile and sign-in. If upstream's apt repository is
+configured on the machine, remove that source, or the next `apt upgrade`
+replaces this build with upstream's.
+
+From a checkout, for development:
 
 ```sh
 git clone -b te https://github.com/exosphaera/teams-for-linux.git
@@ -50,8 +67,9 @@ cd teams-for-linux
 npm start          # its prestart hook runs `npm ci`, so this also installs
 ```
 
-To update: `git pull && npm start`. `te` is never rewritten, so the pull is
-always a fast-forward, and `npm start` reinstalls whatever the update changed.
+`npm ci` rebuilds one native module against Electron's headers, which needs
+g++ 13 or newer (measured: Electron 45's V8 headers do not compile with
+older ones). `te` is never rewritten, so `git pull` is always a fast-forward.
 
 Then, on the Teams tab: `Ctrl+K` or `Ctrl+Shift+K` opens the overlay, type to
 filter, `Enter` opens the conversation, `Escape` closes. Upstream's own key
